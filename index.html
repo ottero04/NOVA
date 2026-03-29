@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NVΛO — Tech Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080810;
+      --surface: #0f0f1a;
+      --card: #12121f;
+      --border: #1e1e35;
+      --accent: #00f5c4;
+      --accent2: #7b5cfa;
+      --red: #ff3b5c;
+      --text: #e8e8f0;
+      --muted: #5a5a7a;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'IBM Plex Sans', sans-serif;
+      --display: 'Bebas Neue', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+
+    /* SCANLINE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,245,196,0.015) 2px,
+        rgba(0,245,196,0.015) 4px
+      );
+      pointer-events: none; z-index: 999;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; width: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px;
+      height: 64px;
+      background: rgba(8,8,16,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: var(--display);
+      font-size: 28px; letter-spacing: 4px;
+      color: var(--accent);
+      text-shadow: 0 0 20px rgba(0,245,196,0.4);
+    }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      font-family: var(--mono); font-size: 12px; letter-spacing: 2px;
+      text-transform: uppercase; text-decoration: none;
+      color: var(--muted); transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+    .cart-btn {
+      font-family: var(--mono); font-size: 12px;
+      background: var(--accent); color: var(--bg);
+      border: none; padding: 8px 20px;
+      cursor: pointer; letter-spacing: 2px;
+      text-transform: uppercase; font-weight: 500;
+      transition: box-shadow .2s;
+    }
+    .cart-btn:hover { box-shadow: 0 0 20px rgba(0,245,196,0.5); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: grid; grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 100px 48px 60px;
+      position: relative; overflow: hidden;
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.4;
+    }
+    .hero-glow {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(123,92,250,0.15) 0%, transparent 70%);
+      top: 50%; left: 50%; transform: translate(-20%, -50%);
+    }
+    .hero-left { position: relative; z-index: 1; }
+    .hero-tag {
+      font-family: var(--mono); font-size: 11px;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--accent); border: 1px solid var(--accent);
+      display: inline-block; padding: 6px 14px;
+      margin-bottom: 28px;
+      opacity: 0; animation: fadeUp .6s .2s forwards;
+    }
+    .hero-title {
+      font-family: var(--display);
+      font-size: clamp(60px, 8vw, 110px);
+      line-height: 0.95; letter-spacing: 2px;
+      opacity: 0; animation: fadeUp .7s .35s forwards;
+    }
+    .hero-title .line-accent { color: var(--accent); }
+    .hero-title .line-purple { color: var(--accent2); }
+    .hero-sub {
+      font-family: var(--mono); font-size: 13px;
+      color: var(--muted); line-height: 1.8;
+      max-width: 420px; margin-top: 24px;
+      opacity: 0; animation: fadeUp .7s .5s forwards;
+    }
+    .hero-actions {
+      display: flex; gap: 16px; margin-top: 40px;
+      opacity: 0; animation: fadeUp .7s .65s forwards;
+    }
+    .btn-primary {
+      font-family: var(--mono); font-size: 12px;
+      letter-spacing: 2px; text-transform: uppercase;
+      background: var(--accent); color: var(--bg);
+      padding: 14px 32px; text-decoration: none;
+      font-weight: 500; transition: box-shadow .2s;
+      border: none; cursor: pointer;
+    }
+    .btn-primary:hover { box-shadow: 0 0 30px rgba(0,245,196,0.4); }
+    .btn-ghost {
+      font-family: var(--mono); font-size: 12px;
+      letter-spacing: 2px; text-transform: uppercase;
+      background: transparent; color: var(--text);
+      padding: 14px 32px; text-decoration: none;
+      border: 1px solid var(--border); transition: border-color .2s;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    .hero-right {
+      position: relative; z-index: 1;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .hero-device {
+      width: 320px; height: 320px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      position: relative;
+      animation: float 4s ease-in-out infinite;
+    }
+    .hero-device::before {
+      content: '';
+      position: absolute; inset: -1px;
+      background: linear-gradient(135deg, var(--accent), transparent, var(--accent2));
+      z-index: -1;
+      opacity: 0.5;
+    }
+    .device-inner {
+      width: 160px; height: 160px;
+      border: 1px solid rgba(0,245,196,0.2);
+      border-radius: 32px;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .device-screen {
+      width: 120px; height: 120px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      opacity: 0.8;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .device-label {
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 3px; color: var(--muted);
+      text-transform: uppercase; margin-top: 24px;
+    }
+    .device-price {
+      font-family: var(--display); font-size: 36px;
+      color: var(--accent); margin-top: 8px;
+      text-shadow: 0 0 20px rgba(0,245,196,0.3);
+    }
+    .device-corners span {
+      position: absolute; width: 12px; height: 12px;
+      border-color: var(--accent); border-style: solid;
+    }
+    .device-corners span:nth-child(1) { top: 8px; left: 8px; border-width: 1px 0 0 1px; }
+    .device-corners span:nth-child(2) { top: 8px; right: 8px; border-width: 1px 1px 0 0; }
+    .device-corners span:nth-child(3) { bottom: 8px; left: 8px; border-width: 0 0 1px 1px; }
+    .device-corners span:nth-child(4) { bottom: 8px; right: 8px; border-width: 0 1px 1px 0; }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-16px) rotate(1deg); }
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 0.8; }
+      50% { opacity: 0.5; }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* TICKER */
+    .ticker {
+      background: var(--accent); overflow: hidden;
+      padding: 10px 0;
+    }
+    .ticker-track {
+      display: flex; animation: ticker 18s linear infinite;
+      white-space: nowrap;
+    }
+    .ticker-item {
+      font-family: var(--mono); font-size: 12px;
+      font-weight: 500; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--bg);
+      padding: 0 40px;
+    }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* STATS */
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .stat {
+      padding: 40px 48px;
+      border-right: 1px solid var(--border);
+    }
+    .stat:last-child { border-right: none; }
+    .stat-num {
+      font-family: var(--display); font-size: 48px;
+      color: var(--accent); line-height: 1;
+    }
+    .stat-label {
+      font-family: var(--mono); font-size: 11px;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted); margin-top: 8px;
+    }
+
+    /* PRODUCTS */
+    .products { padding: 100px 48px; }
+    .section-header {
+      display: flex; align-items: flex-end;
+      justify-content: space-between; margin-bottom: 56px;
+    }
+    .section-tag {
+      font-family: var(--mono); font-size: 11px;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: var(--display);
+      font-size: 52px; letter-spacing: 2px; line-height: 1;
+    }
+    .see-all {
+      font-family: var(--mono); font-size: 12px;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted); text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px; transition: color .2s, border-color .2s;
+    }
+    .see-all:hover { color: var(--accent); border-color: var(--accent); }
+
+    .products-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px; background: var(--border);
+    }
+    .product-card {
+      background: var(--card);
+      padding: 32px;
+      position: relative; overflow: hidden;
+      cursor: pointer; transition: background .2s;
+    }
+    .product-card:hover { background: #16162a; }
+    .product-card:hover .product-cta { opacity: 1; transform: translateY(0); }
+    .product-card:hover .product-visual { transform: scale(1.05); }
+
+    .product-badge {
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 2px; text-transform: uppercase;
+      padding: 4px 10px; display: inline-block;
+      margin-bottom: 20px;
+    }
+    .badge-new { background: var(--accent); color: var(--bg); }
+    .badge-hot { background: var(--red); color: #fff; }
+    .badge-sale { background: var(--accent2); color: #fff; }
+
+    .product-visual {
+      height: 180px;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px; position: relative;
+      transition: transform .3s;
+      overflow: hidden;
+    }
+    .product-icon {
+      font-size: 64px; filter: grayscale(0.3);
+    }
+    .product-glow {
+      position: absolute; inset: 0;
+      opacity: 0; transition: opacity .3s;
+    }
+    .product-card:hover .product-glow { opacity: 1; }
+
+    .product-name {
+      font-family: var(--display); font-size: 24px;
+      letter-spacing: 1px; margin-bottom: 8px;
+    }
+    .product-spec {
+      font-family: var(--mono); font-size: 11px;
+      color: var(--muted); letter-spacing: 1px;
+      margin-bottom: 20px; line-height: 1.8;
+    }
+    .product-footer {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .product-price {
+      font-family: var(--display); font-size: 32px;
+      color: var(--accent);
+    }
+    .product-price-old {
+      font-family: var(--mono); font-size: 12px;
+      color: var(--muted); text-decoration: line-through;
+      margin-left: 8px;
+    }
+    .product-cta {
+      font-family: var(--mono); font-size: 11px;
+      letter-spacing: 2px; text-transform: uppercase;
+      background: var(--accent); color: var(--bg);
+      border: none; padding: 10px 20px; cursor: pointer;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity .2s, transform .2s, box-shadow .2s;
+    }
+    .product-cta:hover { box-shadow: 0 0 20px rgba(0,245,196,0.4); }
+
+    /* FEATURED */
+    .featured {
+      display: grid; grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--border);
+    }
+    .featured-visual {
+      background: var(--surface);
+      padding: 80px 48px;
+      display: flex; align-items: center; justify-content: center;
+      border-right: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .featured-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(0,245,196,0.08) 0%, transparent 60%);
+    }
+    .featured-device {
+      width: 240px; height: 380px;
+      border: 1px solid rgba(0,245,196,0.3);
+      border-radius: 32px;
+      background: linear-gradient(180deg, #1a1a2e 0%, #0d0d1a 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      position: relative; z-index: 1;
+      animation: float 5s ease-in-out infinite;
+      box-shadow: 0 0 60px rgba(0,245,196,0.1);
+    }
+    .featured-screen {
+      width: 180px; height: 280px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #1e1e3f, #2d1b69);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 72px;
+    }
+
+    .featured-content {
+      padding: 80px 48px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .featured-content h2 {
+      font-family: var(--display);
+      font-size: clamp(40px, 5vw, 72px);
+      letter-spacing: 2px; line-height: 1; margin-bottom: 24px;
+    }
+    .featured-content h2 span { color: var(--accent2); }
+    .featured-specs {
+      list-style: none; margin-bottom: 40px;
+    }
+    .featured-specs li {
+      font-family: var(--mono); font-size: 12px;
+      color: var(--muted); letter-spacing: 1px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between;
+    }
+    .featured-specs li span { color: var(--text); }
+    .featured-price-wrap { display: flex; align-items: baseline; gap: 16px; margin-bottom: 32px; }
+    .featured-price {
+      font-family: var(--display); font-size: 64px;
+      color: var(--accent);
+      text-shadow: 0 0 30px rgba(0,245,196,0.3);
+    }
+    .featured-price-label {
+      font-family: var(--mono); font-size: 11px;
+      color: var(--muted); letter-spacing: 2px;
+    }
+
+    /* NEWSLETTER */
+    .newsletter {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 80px 48px;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: center;
+    }
+    .newsletter h2 {
+      font-family: var(--display); font-size: 48px;
+      letter-spacing: 2px; line-height: 1;
+    }
+    .newsletter h2 span { color: var(--accent); }
+    .newsletter p {
+      font-family: var(--mono); font-size: 12px;
+      color: var(--muted); letter-spacing: 1px; margin-top: 16px;
+      line-height: 1.8;
+    }
+    .newsletter-form { display: flex; gap: 0; }
+    .newsletter-input {
+      flex: 1; background: var(--card);
+      border: 1px solid var(--border); border-right: none;
+      color: var(--text); font-family: var(--mono); font-size: 13px;
+      padding: 14px 20px; outline: none;
+      transition: border-color .2s;
+    }
+    .newsletter-input:focus { border-color: var(--accent); }
+    .newsletter-input::placeholder { color: var(--muted); }
+    .newsletter-submit {
+      background: var(--accent); color: var(--bg);
+      border: none; font-family: var(--mono);
+      font-size: 12px; letter-spacing: 2px;
+      text-transform: uppercase; padding: 14px 28px;
+      cursor: pointer; font-weight: 500;
+      transition: box-shadow .2s;
+    }
+    .newsletter-submit:hover { box-shadow: 0 0 20px rgba(0,245,196,0.4); }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-logo {
+      font-family: var(--display); font-size: 24px;
+      letter-spacing: 4px; color: var(--accent);
+    }
+    .footer-links { display: flex; gap: 32px; }
+    .footer-links a {
+      font-family: var(--mono); font-size: 11px;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted); text-decoration: none;
+      transition: color .2s;
+    }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy {
+      font-family: var(--mono); font-size: 11px;
+      color: var(--muted); letter-spacing: 1px;
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 0 24px; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 100px 24px 60px; }
+      .hero-right { display: none; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .products { padding: 60px 24px; }
+      .products-grid { grid-template-columns: 1fr; }
+      .featured { grid-template-columns: 1fr; }
+      .featured-visual { display: none; }
+      .featured-content { padding: 60px 24px; }
+      .newsletter { grid-template-columns: 1fr; padding: 60px 24px; gap: 40px; }
+      footer { flex-direction: column; gap: 24px; padding: 32px 24px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">NVΛ0</span>
+  <ul class="nav-links">
+    <li><a href="#productos">Productos</a></li>
+    <li><a href="#destacado">Destacado</a></li>
+    <li><a href="#ofertas">Ofertas</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="cart-btn">Carrito [0]</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-left">
+    <span class="hero-tag">// Nueva colección 2025</span>
+    <h1 class="hero-title">
+      TECH<br>
+      <span class="line-accent">DEL</span><br>
+      <span class="line-purple">FUTURO</span>
+    </h1>
+    <p class="hero-sub">
+      // gadgets_premium.exe<br>
+      Dispositivos de última generación para quienes viven adelante del tiempo.
+    </p>
+    <div class="hero-actions">
+      <a href="#productos" class="btn-primary">Explorar tienda</a>
+      <a href="#destacado" class="btn-ghost">Ver destacado</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-device">
+      <div class="device-corners">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="device-inner">
+        <div class="device-screen"></div>
+      </div>
+      <span class="device-label">Producto estrella</span>
+      <span class="device-price">$299</span>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">Envío gratis +$100 ★</span>
+    <span class="ticker-item">Garantía 2 años ★</span>
+    <span class="ticker-item">Pago seguro ★</span>
+    <span class="ticker-item">Devolución 30 días ★</span>
+    <span class="ticker-item">Soporte 24/7 ★</span>
+    <span class="ticker-item">Envío gratis +$100 ★</span>
+    <span class="ticker-item">Garantía 2 años ★</span>
+    <span class="ticker-item">Pago seguro ★</span>
+    <span class="ticker-item">Devolución 30 días ★</span>
+    <span class="ticker-item">Soporte 24/7 ★</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num">12K+</div>
+    <div class="stat-label">Clientes activos</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">340+</div>
+    <div class="stat-label">Productos</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">98%</div>
+    <div class="stat-label">Satisfacción</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">48h</div>
+    <div class="stat-label">Entrega express</div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products" id="productos">
+  <div class="section-header">
+    <div>
+      <div class="section-tag">// catalogo_2025</div>
+      <h2 class="section-title">PRODUCTOS</h2>
+    </div>
+    <a href="#" class="see-all">Ver todo →</a>
+  </div>
+
+  <div class="products-grid">
+
+    <div class="product-card">
+      <span class="product-badge badge-new">Nuevo</span>
+      <div class="product-visual">
+        <div class="product-glow" style="background: radial-gradient(circle, rgba(0,245,196,0.08) 0%, transparent 70%)"></div>
+        <span class="product-icon">🎧</span>
+      </div>
+      <h3 class="product-name">NVΛO SONIC X</h3>
+      <div class="product-spec">
+        ANC activo // 40h batería<br>
+        Driver 40mm // BT 5.3
+      </div>
+      <div class="product-footer">
+        <div>
+          <span class="product-price">$189</span>
+        </div>
+        <button class="product-cta">Añadir +</button>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <span class="product-badge badge-hot">Popular</span>
+      <div class="product-visual">
+        <div class="product-glow" style="background: radial-gradient(circle, rgba(255,59,92,0.08) 0%, transparent 70%)"></div>
+        <span class="product-icon">⌚</span>
+      </div>
+      <h3 class="product-name">CHRONO PRO 4</h3>
+      <div class="product-spec">
+        AMOLED 1.4" // GPS integrado<br>
+        Sensor SpO2 // 7 días batería
+      </div>
+      <div class="product-footer">
+        <div>
+          <span class="product-price">$249</span>
+          <span class="product-price-old">$299</span>
+        </div>
+        <button class="product-cta">Añadir +</button>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <span class="product-badge badge-sale">−30%</span>
+      <div class="product-visual">
+        <div class="product-glow" style="background: radial-gradient(circle, rgba(123,92,250,0.08) 0%, transparent 70%)"></div>
+        <span class="product-icon">🖱️</span>
+      </div>
+      <h3 class="product-name">APEX MOUSE MX</h3>
+      <div class="product-spec">
+        25K DPI // Polling 8000Hz<br>
+        RGB // Peso 58g
+      </div>
+      <div class="product-footer">
+        <div>
+          <span class="product-price">$69</span>
+          <span class="product-price-old">$99</span>
+        </div>
+        <button class="product-cta">Añadir +</button>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <span class="product-badge badge-new">Nuevo</span>
+      <div class="product-visual">
+        <div class="product-glow" style="background: radial-gradient(circle, rgba(0,245,196,0.08) 0%, transparent 70%)"></div>
+        <span class="product-icon">💻</span>
+      </div>
+      <h3 class="product-name">SLATE PAD 13</h3>
+      <div class="product-spec">
+        OLED 13" // Chip N9 Pro<br>
+        16GB RAM // 512GB NVMe
+      </div>
+      <div class="product-footer">
+        <div>
+          <span class="product-price">$899</span>
+        </div>
+        <button class="product-cta">Añadir +</button>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <span class="product-badge badge-hot">Top ventas</span>
+      <div class="product-visual">
+        <div class="product-glow" style="background: radial-gradient(circle, rgba(255,59,92,0.08) 0%, transparent 70%)"></div>
+        <span class="product-icon">🔌</span>
+      </div>
+      <h3 class="product-name">CHARGE ULTRA 200W</h3>
+      <div class="product-spec">
+        GaN III // 4 puertos<br>
+        USB-C PD // Tamaño compacto
+      </div>
+      <div class="product-footer">
+        <div>
+          <span class="product-price">$59</span>
+        </div>
+        <button class="product-cta">Añadir +</button>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <span class="product-badge badge-sale">−20%</span>
+      <div class="product-visual">
+        <div class="product-glow" style="background: radial-gradient(circle, rgba(123,92,250,0.08) 0%, transparent 70%)"></div>
+        <span class="product-icon">🎮</span>
+      </div>
+      <h3 class="product-name">CTRL PAD X2</h3>
+      <div class="product-spec">
+        Hall Effect // 1000Hz<br>
+        RGB // PC + Mobile
+      </div>
+      <div class="product-footer">
+        <div>
+          <span class="product-price">$79</span>
+          <span class="product-price-old">$99</span>
+        </div>
+        <button class="product-cta">Añadir +</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section class="featured" id="destacado">
+  <div class="featured-visual">
+    <div class="featured-bg"></div>
+    <div class="featured-device">
+      <div class="featured-screen">📱</div>
+    </div>
+  </div>
+  <div class="featured-content">
+    <div class="section-tag">// producto_estrella</div>
+    <h2>NVΛO <span>PHONE</span> ONE</h2>
+    <ul class="featured-specs">
+      <li>Pantalla <span>6.7" LTPO AMOLED 144Hz</span></li>
+      <li>Procesador <span>Helio X9 Ultra</span></li>
+      <li>Cámara <span>200MP + Periscope 10x</span></li>
+      <li>Batería <span>5800mAh — Carga 120W</span></li>
+      <li>Almacenamiento <span>256GB / 512GB</span></li>
+    </ul>
+    <div class="featured-price-wrap">
+      <span class="featured-price">$699</span>
+      <span class="featured-price-label">// precio de lanzamiento</span>
+    </div>
+    <div style="display:flex; gap:16px;">
+      <button class="btn-primary">Comprar ahora</button>
+      <button class="btn-ghost">Ver specs</button>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter">
+  <div>
+    <h2>MANTENTE<br><span>CONECTADO</span></h2>
+    <p>// Recibe drops exclusivos, ofertas y<br>lanzamientos antes que nadie.</p>
+  </div>
+  <div>
+    <div class="newsletter-form">
+      <input type="email" class="newsletter-input" placeholder="tu@email.com"/>
+      <button class="newsletter-submit">Suscribir</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">NVΛ0</span>
+  <div class="footer-links">
+    <a href="#">Privacidad</a>
+    <a href="#">Términos</a>
+    <a href="#">Soporte</a>
+    <a href="#">Contacto</a>
+  </div>
+  <span class="footer-copy">© 2025 NVΛO Tech — All systems go.</span>
+</footer>
+
+<script>
+  // Cart interaction
+  let count = 0;
+  document.querySelectorAll('.product-cta').forEach(btn => {
+    btn.addEventListener('click', () => {
+      count++;
+      document.querySelector('.cart-btn').textContent = `Carrito [${count}]`;
+      btn.textContent = '✓ Añadido';
+      btn.style.background = 'var(--accent2)';
+      setTimeout(() => {
+        btn.textContent = 'Añadir +';
+        btn.style.background = 'var(--accent)';
+      }, 1500);
+    });
+  });
+</script>
+</body>
+</html>
